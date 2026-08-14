@@ -1,20 +1,41 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Project Name
 
-# Run and deploy your AI Studio app
+A full-stack application developed as a team project.
 
-This contains everything you need to run your app locally.
+## 📌 About
 
-View your app in AI Studio: https://ai.studio/apps/e00e60d7-06ca-492a-86a8-584ad614d75d
+This project consists of a frontend application and a backend API.
 
-## Run Locally
+The frontend provides the user interface and communicates with the backend through REST APIs.
 
-**Prerequisites:**  Node.js
+🚀 Frontend Setup
+
+Clone the repository:
+
+git clone YOUR_REPOSITORY_URL
+cd YOUR_REPOSITORY
+
+Install dependencies:
+
+npm install
 
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Start the development server:
+
+npm run dev
+
+🌿 Git Workflow
+
+The main branch is protected.
+
+Developers should create a separate branch before making changes.
+
+git checkout -b feature-name
+
+After completing the work:
+
+git add .
+git commit -m "Describe your changes"
+git push -u origin feature-name
+
+Create a Pull Request to merge the changes into main.
