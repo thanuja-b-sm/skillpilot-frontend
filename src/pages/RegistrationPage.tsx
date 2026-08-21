@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Compass, CheckCircle2, ArrowRight, Lock, Mail, User, BookOpen, Shield } from 'lucide-react';
+import { Compass, CheckCircle2, ArrowRight, Lock, Mail, User, BookOpen } from 'lucide-react';
 
 export const RegistrationPage: React.FC = () => {
   const { navigateTo, setUserRole, setUserProfile, userProfile, showToast } = useApp();
@@ -14,29 +14,67 @@ export const RegistrationPage: React.FC = () => {
   });
 
   const [isSuccess, setIsSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // Password rules check
+  // Password rules validation
   const hasMinLength = formData.password.length >= 8;
   const hasNumber = /\d/.test(formData.password);
   const hasUpper = /[A-Z]/.test(formData.password);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email) {
+
+    if (!formData.name || !formData.email || !formData.password) {
       showToast('Please complete all required fields.', 'warning');
       return;
     }
 
-    setUserProfile(prev => ({
-      ...prev,
-      name: formData.name,
-      email: formData.email,
-      education: formData.education,
-      targetFocus: formData.targetFocus
-    }));
+    if (!hasMinLength || !hasNumber || !hasUpper) {
+      showToast('Please fulfill all password requirements.', 'warning');
+      return;
+    }
 
-    setIsSuccess(true);
-    showToast('Account created successfully!', 'success');
+    setLoading(true);
+
+    try {
+      // Spring Boot backend එකට User Registration Data යැවීම
+      const response = await fetch('http://localhost:5000/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          role: 'student' // Student registration සඳහා default role එක
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        showToast(data.message || 'Registration failed', 'error');
+        setLoading(false);
+        return;
+      }
+
+      // App Context Profile Update කිරීම
+      setUserProfile(prev => ({
+        ...prev,
+        name: formData.name,
+        email: formData.email,
+        education: formData.education,
+        targetFocus: formData.targetFocus
+      }));
+
+      setIsSuccess(true);
+      showToast('Account created and saved to MySQL successfully!', 'success');
+    } catch (error) {
+      showToast('Cannot connect to Spring Boot backend. Please check server.', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (isSuccess) {
@@ -47,7 +85,7 @@ export const RegistrationPage: React.FC = () => {
         </div>
         <h2 className="text-2xl font-bold text-slate-900">Welcome to SkillPilot!</h2>
         <p className="text-xs text-slate-600 leading-relaxed">
-          Your student profile <strong className="text-slate-900">{formData.email}</strong> has been initialized. You can now proceed to your profile setup or launch the Career Discovery Questionnaire.
+          Your student profile <strong className="text-slate-900">{formData.email}</strong> has been initialized and saved in the database. You can now proceed to your profile setup or launch the Career Discovery Questionnaire.
         </p>
         <div className="pt-2 flex flex-col gap-2">
           <button
@@ -55,7 +93,7 @@ export const RegistrationPage: React.FC = () => {
               setUserRole('student');
               navigateTo('questionnaire');
             }}
-            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Start Career Discovery</span>
             <ArrowRight className="w-4 h-4" />
@@ -65,7 +103,7 @@ export const RegistrationPage: React.FC = () => {
               setUserRole('student');
               navigateTo('profile');
             }}
-            className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors"
+            className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors cursor-pointer"
           >
             Review Profile Assessment
           </button>
@@ -108,7 +146,7 @@ export const RegistrationPage: React.FC = () => {
           <p>Already have an active account?</p>
           <button
             onClick={() => navigateTo('login')}
-            className="mt-1 font-bold text-blue-400 hover:text-blue-300 underline"
+            className="mt-1 font-bold text-blue-400 hover:text-blue-300 underline cursor-pointer"
           >
             Sign in to existing workspace
           </button>
@@ -218,9 +256,10 @@ export const RegistrationPage: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors mt-2"
+            disabled={loading}
+            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors mt-2 cursor-pointer disabled:opacity-50"
           >
-            Create Account & Initialize Assessment
+            {loading ? 'Creating Account...' : 'Create Account & Initialize Assessment'}
           </button>
         </form>
       </div>
